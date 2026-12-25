@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.lake/
+.pytest_cache/
+.DS_Store
+*.olean
+*.ilean
+*.trace

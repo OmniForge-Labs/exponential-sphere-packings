@@ -1,0 +1,33 @@
+name: Verify Lean 4 Proofs & Numerical Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    # Public repository: GitHub-hosted runner (never self-hosted for public repos)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA256SUMS integrity
+        run: sha256sum -c SHA256SUMS
+
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python scientific dependencies
+        run: python3 -m pip install --upgrade pip numpy scipy
+
+      - name: Run full verification suite
+        run: bash verify_all.sh
